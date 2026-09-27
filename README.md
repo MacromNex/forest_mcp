@@ -54,21 +54,25 @@ FOREST (Functional Organization of RNA Element Selection and Testing) is a compr
 - Python 3.10+
 - No external scientific dependencies required (uses only built-in Python libraries)
 
-### Create Environment
+### Quick Setup
 
-Please strictly follow the information in `reports/step3_environment.md` for the complete setup procedure. An example workflow is shown below:
+The easiest way to set up the environment is using the provided setup script:
 
 ```bash
-# Navigate to the MCP directory
-cd /home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/forest_mcp
+cd forest_mcp
+bash quick_setup.sh
+```
 
-# Create conda environment (use mamba if available)
+This will automatically create the environment and install MCP dependencies.
+
+### Manual Installation (Alternative)
+
+If you prefer manual installation:
+
+```bash
+# Create conda environment
 mamba create -p ./env python=3.10 -y
-# or: conda create -p ./env python=3.10 -y
-
-# Activate environment
 mamba activate ./env
-# or: conda activate ./env
 
 # Install MCP dependencies
 pip install fastmcp loguru --ignore-installed
