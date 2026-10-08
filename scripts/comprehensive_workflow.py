@@ -264,13 +264,24 @@ def run_comprehensive_workflow(
 # ==============================================================================
 # CLI Interface
 # ==============================================================================
+
+def _output_stem(path) -> str:
+    """Derive a clean per-file output name (test.fa.txt -> test)."""
+    name = Path(path).name
+    for ext in (".txt", ".fa", ".fasta"):
+        if name.lower().endswith(ext):
+            name = name[: -len(ext)]
+    return name or "output"
+
 def main():
     parser = argparse.ArgumentParser(
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument('--input', '-i', required=True,
+    parser.add_argument('--input', '-i',
                         help='Input FASTA file with RNA sequences and structures')
+    parser.add_argument('--inputs',
+                        help='Comma-separated input files to process as a batch (batch mode)')
     parser.add_argument('--barcodes', '-b', required=True,
                         help='Barcode file containing DNA barcodes')
     parser.add_argument('--output_dir', '-o', required=True,
@@ -284,6 +295,9 @@ def main():
 
     args = parser.parse_args()
 
+    if not args.input and not args.inputs:
+        parser.error("one of --input/-i or --inputs is required")
+
     # Load config if provided
     config = None
     if args.config:
@@ -296,6 +310,29 @@ def main():
         cli_overrides['num_barcodes'] = args.num_barcodes
     if args.max_length != 134:
         cli_overrides['max_length'] = args.max_length
+
+    # Batch mode: one subdirectory per input file under --output_dir
+    if args.inputs:
+        inputs = [f for f in args.inputs.split(',') if f]
+        base_dir = Path(args.output_dir)
+        base_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            for input_file in inputs:
+                sub_dir = base_dir / _output_stem(input_file)
+                res = run_comprehensive_workflow(
+                    input_file=input_file,
+                    barcodes_file=args.barcodes,
+                    output_dir=sub_dir,
+                    config=config,
+                    **cli_overrides
+                )
+                print(f"✅ {input_file}: {res['metadata']['total_motifs']} motifs -> {sub_dir}",
+                      file=sys.stderr)
+        except Exception as e:
+            print(f"❌ Batch failed: {e}", file=sys.stderr)
+            sys.exit(1)
+        print(f"✅ Batch complete: {len(inputs)} files", file=sys.stderr)
+        return
 
     try:
         # Run comprehensive workflow

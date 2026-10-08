@@ -548,6 +548,8 @@ def submit_batch_motif_extraction(
         submit_batch_motif_extraction(["file1.fa", "file2.fa", "file3.fa"], "results/batch_motifs/")
     """
     # Create a batch script that processes multiple files
+    if output_dir is None:
+        output_dir = str(MCP_ROOT / "results" / "batch_motifs")
     batch_args = {
         "inputs": ",".join(input_files),
         "output_dir": output_dir,

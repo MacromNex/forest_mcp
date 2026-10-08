@@ -68,3 +68,36 @@ def test_bad_input_exits_nonzero(tmp_path):
             "--input", str(tmp_path / "missing.fa"), "--output", str(out))
     assert r.returncode != 0, "bad input must not exit 0"
     assert not (out.exists() and out.stat().st_size > 0)
+
+
+def test_batch_motif_extraction_writes_per_file_products(tmp_path):
+    second = tmp_path / "extra.fa.txt"
+    second.write_text(TEST_INPUT.read_text())
+    outdir = tmp_path / "batch"
+    r = run("motif_extraction.py",
+            "--inputs", f"{TEST_INPUT},{second}",
+            "--output_dir", str(outdir), "--max_length", "134")
+    assert r.returncode == 0, r.stderr
+    for stem in ("test", "extra"):
+        p = outdir / f"{stem}_motifs.txt"
+        assert p.exists() and p.stat().st_size > 0, f"missing/empty {p}"
+
+
+def test_batch_comprehensive_writes_per_file_subdirs(tmp_path):
+    second = tmp_path / "extra2.fa.txt"
+    second.write_text(TEST_INPUT.read_text())
+    outdir = tmp_path / "wf_batch"
+    r = run("comprehensive_workflow.py",
+            "--inputs", f"{TEST_INPUT},{second}",
+            "--barcodes", str(BARCODES), "--num_barcodes", "2",
+            "--output_dir", str(outdir))
+    assert r.returncode == 0, r.stderr
+    for stem in ("test", "extra2"):
+        for name in ("motifs.txt", "rna_library.txt", "dna_templates.txt", "microarray_barcodes.txt"):
+            p = outdir / stem / name
+            assert p.exists() and p.stat().st_size > 0, f"missing/empty {p}"
+
+
+def test_batch_mode_without_output_dir_exits_nonzero(tmp_path):
+    r = run("motif_extraction.py", "--inputs", str(TEST_INPUT))
+    assert r.returncode != 0, "batch mode without --output_dir must not exit 0"

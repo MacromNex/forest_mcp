@@ -90,8 +90,11 @@ class JobManager:
                             cmd.append(f"--{key}")
                         cmd.append(str(value))
 
-                # Set job directory as output base if not specified
-                if "--output" not in [str(arg) for arg in cmd] and "--output_dir" not in [str(arg) for arg in cmd]:
+                # Set job directory as output base if not specified. Batch jobs
+                # (--inputs) write per-file products under --output_dir instead.
+                str_args = [str(arg) for arg in cmd]
+                is_batch = "--inputs" in str_args
+                if not is_batch and "--output" not in str_args and "--output_dir" not in str_args:
                     cmd.extend(["--output", str(job_dir / "results.txt")])
 
                 # Run script

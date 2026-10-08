@@ -126,21 +126,39 @@ def run_motif_extraction(
 # ==============================================================================
 # CLI Interface
 # ==============================================================================
+
+def _output_stem(path) -> str:
+    """Derive a clean per-file output name (test.fa.txt -> test)."""
+    name = Path(path).name
+    for ext in (".txt", ".fa", ".fasta"):
+        if name.lower().endswith(ext):
+            name = name[: -len(ext)]
+    return name or "output"
+
 def main():
     parser = argparse.ArgumentParser(
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument('--input', '-i', required=True,
+    parser.add_argument('--input', '-i',
                         help='Input FASTA file with RNA sequences and structures')
+    parser.add_argument('--inputs',
+                        help='Comma-separated input files to process as a batch (batch mode)')
     parser.add_argument('--output', '-o',
                         help='Output file path (default: stdout)')
+    parser.add_argument('--output_dir',
+                        help='Output directory used in batch mode (--inputs)')
     parser.add_argument('--config', '-c',
                         help='Config file (JSON)')
     parser.add_argument('--max_length', '-L', type=int, default=134,
                         help='Maximum motif length (default: 134)')
 
     args = parser.parse_args()
+
+    if not args.input and not args.inputs:
+        parser.error("one of --input/-i or --inputs is required")
+    if args.inputs and not args.output_dir:
+        parser.error("--output_dir is required together with --inputs")
 
     # Load config if provided
     config = None
@@ -152,6 +170,30 @@ def main():
     cli_overrides = {}
     if args.max_length != 134:  # Only override if not default
         cli_overrides['max_length'] = args.max_length
+
+    # Batch mode: several input files -> <output_dir>/<stem>_motifs.txt
+    if args.inputs:
+        inputs = [f for f in args.inputs.split(',') if f]
+        out_dir = Path(args.output_dir)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        total_motifs = 0
+        try:
+            for input_file in inputs:
+                out_file = out_dir / f"{_output_stem(input_file)}_motifs.txt"
+                res = run_motif_extraction(
+                    input_file=input_file,
+                    output_file=out_file,
+                    config=config,
+                    **cli_overrides
+                )
+                total_motifs += res['metadata']['total_motifs']
+                print(f"✅ {input_file}: {res['metadata']['total_motifs']} motifs -> {out_file}",
+                      file=sys.stderr)
+        except Exception as e:
+            print(f"❌ Batch failed: {e}", file=sys.stderr)
+            sys.exit(1)
+        print(f"✅ Batch complete: {len(inputs)} files, {total_motifs} motifs", file=sys.stderr)
+        return
 
     try:
         # Run extraction
