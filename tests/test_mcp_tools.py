@@ -35,8 +35,8 @@ async def test_tool():
     try:
         from server import mcp
         # Get the tool function
-        tools = await mcp.get_tools()
-        tool_names = [str(tool) for tool in tools]
+        tools = await mcp.list_tools()
+        tool_names = [tool.name for tool in tools]
 
         if "{tool_name}" in tool_names:
             print("TOOL_FOUND:True")

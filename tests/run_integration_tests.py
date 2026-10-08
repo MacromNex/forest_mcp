@@ -72,10 +72,10 @@ class FOREST2020TestRunner:
 import asyncio
 from src.server import mcp
 async def test():
-    tools = await mcp.get_tools()
+    tools = await mcp.list_tools()
     print(f"TOOLS_COUNT:{len(tools)}")
     for tool in tools:
-        print(f"TOOL:{tool}")
+        print(f"TOOL:{tool.name}")
 asyncio.run(test())
                 """],
                 capture_output=True, text=True, timeout=30,
