@@ -13,7 +13,7 @@ echo "Setting up FOREST MCP..."
 (echo "Warning: Neither mamba nor conda found, creating venv instead" && python3 -m venv ./env)
 
 # Install MCP dependencies
-./env/bin/pip install fastmcp loguru --ignore-installed
+./env/bin/pip install fastmcp loguru pytest --ignore-installed
 
 echo "Setup complete for FOREST MCP!"
 echo "To activate: conda activate ./env"

@@ -538,7 +538,10 @@ Use validate_input_format to check file structure before processing
 # Activate environment
 mamba activate ./env
 
-# Run integration tests
+# Run the pytest regression suite
+python -m pytest tests/ -q
+
+# Run the end-to-end MCP integration runner
 python tests/run_integration_tests.py
 ```
 
