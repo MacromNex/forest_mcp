@@ -101,3 +101,15 @@ def test_batch_comprehensive_writes_per_file_subdirs(tmp_path):
 def test_batch_mode_without_output_dir_exits_nonzero(tmp_path):
     r = run("motif_extraction.py", "--inputs", str(TEST_INPUT))
     assert r.returncode != 0, "batch mode without --output_dir must not exit 0"
+
+
+def test_comprehensive_zero_motifs_reports_failure(tmp_path):
+    # Structure with no loop -> parser succeeds but nothing is extractable.
+    fixture = tmp_path / "no_loop.fa.txt"
+    fixture.write_text(">s1\nACGUACGUACGU\n............\n")
+    outdir = tmp_path / "out"
+    r = run("comprehensive_workflow.py",
+            "--input", str(fixture), "--barcodes", str(BARCODES),
+            "--num_barcodes", "2", "--output_dir", str(outdir))
+    assert r.returncode != 0, "zero-motif workflow must not exit 0"
+    assert "COMPREHENSIVE FOREST WORKFLOW COMPLETED" not in (r.stdout + r.stderr)

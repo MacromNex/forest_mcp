@@ -130,6 +130,20 @@ def run_comprehensive_workflow(
 
     print(f"  ✅ Extracted {len(all_motifs)} motifs from {processed_sequences} sequences", file=sys.stderr)
 
+    if processed_sequences < len(parsed_data):
+        print(
+            f"  ⚠️  {len(parsed_data) - processed_sequences} of {len(parsed_data)} "
+            "sequence(s) failed and were skipped",
+            file=sys.stderr,
+        )
+    if not all_motifs:
+        # Nothing was extracted, so every downstream step is a no-op. Report a hard
+        # failure instead of printing "COMPLETED" with all-zero counts and exit 0.
+        raise ValueError(
+            f"No terminal motifs extracted from {input_file}; nothing to design. "
+            "Ensure the dot-bracket structures contain at least one loop."
+        )
+
     # ==============================================================================
     # Step 2: Design RNA Library with Barcodes
     # ==============================================================================
