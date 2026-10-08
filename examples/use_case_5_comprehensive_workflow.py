@@ -101,43 +101,39 @@ def main():
     print(f"Max length: {args.max_length}")
     print(f"Output directory: {args.output_dir}")
 
-    base_cmd = [
-        sys.executable,
-        'repo/FOREST2020/FOREST.py',
-        args.input,
-        '-L', str(args.max_length)
-    ]
+    scripts_dir = os.path.join(os.path.dirname(__file__), '..', 'scripts')
+
+    def script_cmd(script_name):
+        return [sys.executable, os.path.join(scripts_dir, script_name), '--input', args.input]
 
     # Step 1: Motif Extraction
-    motif_cmd = base_cmd.copy()
+    motif_cmd = script_cmd('motif_extraction.py') + ['--max_length', str(args.max_length)]
     motif_output = os.path.join(args.output_dir, 'motifs.txt')
     success1 = run_forest_command(motif_cmd, "1. Motif Extraction", motif_output)
 
     # Step 2: RNA Library Design
-    library_cmd = base_cmd + [
-        '--library',
+    library_cmd = script_cmd('library_design.py') + [
         '--barcodes', args.barcodes,
-        '-bn', str(args.num_barcodes)
+        '--num_barcodes', str(args.num_barcodes),
+        '--max_length', str(args.max_length)
     ]
     library_output = os.path.join(args.output_dir, 'rna_library.txt')
     success2 = run_forest_command(library_cmd, "2. RNA Library Design", library_output)
 
     # Step 3: DNA Template Design
-    template_cmd = base_cmd + [
-        '--library',
+    template_cmd = script_cmd('dna_template_design.py') + [
         '--barcodes', args.barcodes,
-        '--templates',
-        '-bn', str(args.num_barcodes)
+        '--num_barcodes', str(args.num_barcodes),
+        '--max_length', str(args.max_length)
     ]
     template_output = os.path.join(args.output_dir, 'dna_templates.txt')
     success3 = run_forest_command(template_cmd, "3. DNA Template Design", template_output)
 
     # Step 4: Microarray Design
-    array_cmd = base_cmd + [
-        '--library',
+    array_cmd = script_cmd('microarray_design.py') + [
         '--barcodes', args.barcodes,
-        '--array',
-        '-bn', str(args.num_barcodes)
+        '--num_barcodes', str(args.num_barcodes),
+        '--max_length', str(args.max_length)
     ]
     array_output = os.path.join(args.output_dir, 'microarray_barcodes.txt')
     success4 = run_forest_command(array_cmd, "4. Microarray Design", array_output)

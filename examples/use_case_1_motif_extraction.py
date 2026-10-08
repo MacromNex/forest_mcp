@@ -45,17 +45,15 @@ def main():
         print(f"Error: Input file '{args.input}' not found", file=sys.stderr)
         sys.exit(1)
 
-    # Import FOREST module
-    sys.path.append(os.path.join(os.path.dirname(__file__), '..', 'repo', 'FOREST2020'))
-
-    # Build command for FOREST
+    # Run the self-contained FOREST implementation shipped in this repo
     import subprocess
 
+    scripts_dir = os.path.join(os.path.dirname(__file__), '..', 'scripts')
     cmd = [
         sys.executable,
-        'repo/FOREST2020/FOREST.py',
-        args.input,
-        '-L', str(args.max_length)
+        os.path.join(scripts_dir, 'motif_extraction.py'),
+        '--input', args.input,
+        '--max_length', str(args.max_length)
     ]
 
     print(f"Running command: {' '.join(cmd)}")

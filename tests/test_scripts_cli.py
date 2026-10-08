@@ -113,3 +113,36 @@ def test_comprehensive_zero_motifs_reports_failure(tmp_path):
             "--num_barcodes", "2", "--output_dir", str(outdir))
     assert r.returncode != 0, "zero-motif workflow must not exit 0"
     assert "COMPREHENSIVE FOREST WORKFLOW COMPLETED" not in (r.stdout + r.stderr)
+
+
+def _run_example(name, *args):
+    return subprocess.run(
+        [sys.executable, str(ROOT / "examples" / name), *args],
+        cwd=ROOT, capture_output=True, text=True,
+    )
+
+
+def test_use_case_examples_are_self_contained(tmp_path):
+    """The bundled examples must run without the absent repo/FOREST2020 upstream."""
+    out = tmp_path
+    cases = [
+        ("use_case_1_motif_extraction.py", ["--max_length", "134"], out / "m1.txt"),
+        ("use_case_2_library_design.py", ["--num_barcodes", "3"], out / "l2.txt"),
+        ("use_case_3_dna_template_design.py", ["--num_barcodes", "3"], out / "t3.txt"),
+        ("use_case_4_microarray_design.py", ["--num_barcodes", "2"], out / "a4.txt"),
+    ]
+    for name, extra, target in cases:
+        r = _run_example(name, "--input", str(TEST_INPUT),
+                         "--barcodes", str(BARCODES), "--output", str(target), *extra) \
+            if "library" in name or "template" in name or "microarray" in name else \
+            _run_example(name, "--input", str(TEST_INPUT), "--output", str(target), *extra)
+        assert r.returncode == 0, f"{name} failed: {r.stderr}"
+        assert target.stat().st_size > 0, f"{name} produced an empty file"
+
+    wf = out / "wf"
+    r = _run_example("use_case_5_comprehensive_workflow.py",
+                     "--input", str(TEST_INPUT), "--barcodes", str(BARCODES),
+                     "--num_barcodes", "2", "--output_dir", str(wf))
+    assert r.returncode == 0, f"use_case_5 failed: {r.stderr}"
+    for name in ("motifs.txt", "rna_library.txt", "dna_templates.txt", "microarray_barcodes.txt"):
+        assert (wf / name).stat().st_size > 0, f"use_case_5: {name} empty"

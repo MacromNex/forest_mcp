@@ -63,15 +63,14 @@ def main():
     # Build command for FOREST
     import subprocess
 
+    scripts_dir = os.path.join(os.path.dirname(__file__), '..', 'scripts')
     cmd = [
         sys.executable,
-        'repo/FOREST2020/FOREST.py',
-        args.input,
-        '--library',
+        os.path.join(scripts_dir, 'microarray_design.py'),
+        '--input', args.input,
         '--barcodes', args.barcodes,
-        '--array',
-        '-bn', str(args.num_barcodes),
-        '-L', str(args.max_length)
+        '--num_barcodes', str(args.num_barcodes),
+        '--max_length', str(args.max_length)
     ]
 
     print(f"Running command: {' '.join(cmd)}")
