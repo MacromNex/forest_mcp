@@ -377,7 +377,7 @@ Run design_rna_library on @examples/data/test.fa.txt with barcodes @examples/dat
 
 **Expected Output:**
 - RNA probe library with conjugated barcodes
-- 45 probes from 9 motifs × 5 barcodes each
+- 40 probes: 8 unique structures × 5 barcodes each (the 9 extracted motifs share 8 unique sequences, which are de-duplicated before barcoding)
 - Processing time: < 5 seconds
 
 ### Example 3: Complete FOREST Workflow
