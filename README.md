@@ -75,8 +75,8 @@ mamba create -p ./env python=3.10 -y
 eval "$(mamba shell hook --shell bash)"  # one-time per shell
 mamba activate ./env
 
-# Install MCP dependencies
-pip install fastmcp loguru --ignore-installed
+# Install MCP dependencies (pytest backs the documented test command)
+pip install fastmcp loguru pytest --ignore-installed
 ```
 
 ---
@@ -467,11 +467,11 @@ The `configs/` directory contains configuration templates:
 
 **Problem:** Environment not found
 ```bash
-# Recreate environment
+# Recreate environment (mamba create overwrites ./env, so reinstall every dep)
 mamba create -p ./env python=3.10 -y
 eval "$(mamba shell hook --shell bash)"  # one-time per shell
 mamba activate ./env
-pip install fastmcp loguru --ignore-installed
+pip install fastmcp loguru pytest --ignore-installed
 ```
 
 **Problem:** Import errors
