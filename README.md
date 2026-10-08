@@ -183,14 +183,14 @@ claude mcp list
 
 ### Option 3: Configure in settings.json
 
-Add to `~/.claude/settings.json`:
+Add to `~/.claude/settings.json` (replace `<PROJECT_ROOT>` with the output of `pwd` inside the clone):
 
 ```json
 {
   "mcpServers": {
     "FOREST2020": {
-      "command": "/home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/forest_mcp/env/bin/python",
-      "args": ["/home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/forest_mcp/src/server.py"]
+      "command": "<PROJECT_ROOT>/env/bin/python",
+      "args": ["<PROJECT_ROOT>/src/server.py"]
     }
   }
 }
@@ -256,14 +256,14 @@ In Claude Code, use `@` to reference files and directories:
 
 ### Configuration
 
-Add to `~/.gemini/settings.json`:
+Add to `~/.gemini/settings.json` (replace `<PROJECT_ROOT>` with the output of `pwd` inside the clone):
 
 ```json
 {
   "mcpServers": {
     "FOREST2020": {
-      "command": "/home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/forest_mcp/env/bin/python",
-      "args": ["/home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/forest_mcp/src/server.py"]
+      "command": "<PROJECT_ROOT>/env/bin/python",
+      "args": ["<PROJECT_ROOT>/src/server.py"]
     }
   }
 }
@@ -519,7 +519,7 @@ Use get_job_log with job_id "<job_id>" and tail 100 to see error details
 ### Common File Issues
 
 **Problem:** File not found errors
-- Use absolute paths: `/home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/forest_mcp/examples/data/test.fa.txt`
+- Use paths relative to the project root so they resolve from the clone, e.g. `examples/data/test.fa.txt` (check the root with `pwd`)
 - Verify files exist: `ls examples/data/`
 - Check working directory: `pwd`
 
