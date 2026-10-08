@@ -286,7 +286,7 @@ gemini
 
 ### Quick Operations (Sync API)
 
-These tools return results immediately (< 2 minutes):
+These tools run inline and return results directly (use the submit API below for long or deeply nested inputs):
 
 | Tool | Description | Parameters |
 |------|-------------|------------|
@@ -298,7 +298,7 @@ These tools return results immediately (< 2 minutes):
 
 ### Long-Running Tasks (Submit API)
 
-These tools return a job_id for tracking (> 2 minutes):
+These tools run in the background and return a job_id for tracking:
 
 | Tool | Description | Parameters |
 |------|-------------|------------|
@@ -551,11 +551,17 @@ fastmcp dev inspector src/server.py
 
 ### Performance Monitoring
 
-| Operation | Small Dataset | Medium Dataset | Large Dataset | Recommendation |
-|-----------|---------------|----------------|---------------|----------------|
-| Motif Extraction | 2 seq: 0.15s | 100 seq: 8s | 1000+ seq | Use submit for >1000 |
-| Library Design | 9 motifs: 0.25s | 100 motifs: 15s | 10000+ probes | Use submit for >10000 |
-| Complete Workflow | 2 seq: 0.30s | 100 seq: 45s | 500+ seq | Use submit for >500 |
+Timings measured on this repository's example data (CPU-only, `./env`), not vendor estimates:
+
+| Operation | Small dataset (`test.fa.txt`, 2 seq) | Large dataset (`test_100.fa.txt`, 100 long seq) | Recommendation |
+|-----------|--------------------------------------|--------------------------------------------------|----------------|
+| Motif Extraction | ~0.03s | did not finish within 130s | Use `submit_motif_extraction` for long or deeply nested structures |
+| Library Design | ~0.07s (9 motifs) | not measured | Use `submit_library_design` for many probes |
+| Complete Workflow | ~0.07s | did not finish (blocked by motif extraction) | Use `submit_comprehensive_workflow` for long inputs |
+
+> **Caveat:** the 100-sequence set contains long, heavily nested dot-bracket
+> structures. `terminal_motif_extraction` is slow on them, so treat the small-dataset
+> numbers as the only verified timings; large-input timing is untested.
 
 ---
 
