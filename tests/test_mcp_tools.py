@@ -49,7 +49,8 @@ async def test_tool():
             print("TOOL_AVAILABLE:True")
         else:
             print("TOOL_FOUND:False")
-            print("AVAILABLE_TOOLS:" + ",".join(tool_names))
+        # Always report the discovered tools so the caller's count is accurate.
+        print("AVAILABLE_TOOLS:" + ",".join(tool_names))
     except Exception as e:
         print("ERROR:" + str(e))
 

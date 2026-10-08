@@ -27,3 +27,10 @@ def test_integration_runner_does_not_modify_tracked_snapshot():
                    cwd=ROOT, capture_output=True, text=True, timeout=300)
     diff = git("status", "--porcelain", "--", SNAPSHOT).stdout.strip()
     assert diff == "", f"{SNAPSHOT} was modified by a test run:\n{diff}"
+
+
+def test_mcp_tools_runner_reports_real_tool_count():
+    r = subprocess.run([sys.executable, "tests/test_mcp_tools.py"],
+                       cwd=ROOT, capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "Found 19 tools" in r.stdout, r.stdout
