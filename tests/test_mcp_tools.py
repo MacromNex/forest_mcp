@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
-"""Test MCP tools through Claude Code integration."""
+"""Test MCP tools through Claude Code integration.
+
+This module is a standalone runner (invoke it directly); pytest should not collect it.
+"""
+__test__ = False
 
 import subprocess
 import json
 import sys
 from pathlib import Path
 
-def test_mcp_tool_via_claude(tool_name: str, params: dict = None):
+def run_mcp_tool_via_claude(tool_name: str, params: dict = None):
     """Test an MCP tool using claude command line."""
 
     # Create a simple test prompt for the tool
@@ -98,7 +102,7 @@ def run_mcp_integration_tests():
 
     # Test tool discovery first
     print("\n1. Testing tool discovery...")
-    discovery_result = test_mcp_tool_via_claude("get_example_data")
+    discovery_result = run_mcp_tool_via_claude("get_example_data")
 
     if discovery_result.get("tool_found"):
         print("✅ MCP tool discovery works")
@@ -126,7 +130,7 @@ def run_mcp_integration_tests():
 
     for tool_name, params in test_tools:
         print(f"\n   Testing {tool_name}...")
-        result = test_mcp_tool_via_claude(tool_name, params)
+        result = run_mcp_tool_via_claude(tool_name, params)
         results.append(result)
 
         if result.get("tool_found"):
