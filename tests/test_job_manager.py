@@ -35,3 +35,23 @@ def test_find_output_files_includes_single_output_file(tmp_path):
 
     files = jm._find_output_files(job_dir, {"output": str(out)}, tmp_path)
     assert str(out) in files, files
+
+
+def test_save_metadata_is_atomic(tmp_path, monkeypatch):
+    """A crash mid-write must leave the previous metadata intact (no truncated JSON)."""
+    import json as json_mod
+    import jobs.manager as jm_mod
+
+    jm = JobManager(jobs_dir=tmp_path / "jobs")
+    jm._save_metadata("j1", {"job_id": "j1", "status": "running"})
+
+    def boom(*args, **kwargs):
+        raise RuntimeError("simulated disk failure")
+
+    monkeypatch.setattr(jm_mod.json, "dump", boom)
+    jm._save_metadata("j1", {"job_id": "j1", "status": "completed"})
+    monkeypatch.undo()
+
+    loaded = jm._load_metadata("j1")
+    assert loaded is not None, "metadata was lost / left unreadable"
+    assert loaded["status"] == "running", loaded

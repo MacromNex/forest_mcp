@@ -1,5 +1,6 @@
 """Job management for long-running tasks."""
 
+import os
 import uuid
 import json
 import subprocess
@@ -277,9 +278,15 @@ class JobManager:
         """Save job metadata to disk."""
         meta_file = self.jobs_dir / job_id / "metadata.json"
         meta_file.parent.mkdir(parents=True, exist_ok=True)
+        # Write to a temp file and atomically replace: readers (get_job_status /
+        # get_job_result) must never observe a half-written JSON document.
+        tmp_file = meta_file.with_name(meta_file.name + ".tmp")
         try:
-            with open(meta_file, 'w') as f:
+            with open(tmp_file, 'w') as f:
                 json.dump(metadata, f, indent=2)
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(tmp_file, meta_file)
         except Exception as e:
             logger.error(f"Failed to save metadata for job {job_id}: {e}")
 
