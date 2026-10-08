@@ -430,9 +430,14 @@ def save_fasta_results(results: Dict[str, List[str]], output_path: Optional[Path
     output_lines = []
 
     for name, (structure, sequence) in results.items():
-        if sequence and structure:
-            output_lines.append(f">{name}")
-            output_lines.append(sequence)
+        # DNA templates and microarray capture sequences carry an empty dot-bracket
+        # structure; still emit them as a single FASTA record. Dropping them made
+        # the template/array outputs 0-byte files while the scripts reported success.
+        if not sequence:
+            continue
+        output_lines.append(f">{name}")
+        output_lines.append(sequence)
+        if structure:
             output_lines.append(structure)
 
     output_text = '\n'.join(output_lines)
