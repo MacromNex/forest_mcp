@@ -97,6 +97,8 @@ class JobManager:
                 if not is_batch and "--output" not in str_args and "--output_dir" not in str_args:
                     cmd.extend(["--output", str(job_dir / "results.txt")])
 
+                project_root = Path(script_path).parent.parent
+
                 # Run script
                 log_file = job_dir / "job.log"
                 with open(log_file, 'w') as log:
@@ -104,7 +106,7 @@ class JobManager:
                         cmd,
                         stdout=log,
                         stderr=subprocess.STDOUT,
-                        cwd=str(Path(script_path).parent.parent)
+                        cwd=str(project_root)
                     )
                     self._running_jobs[job_id] = process
                     process.wait()
@@ -113,7 +115,7 @@ class JobManager:
                 if process.returncode == 0:
                     metadata["status"] = JobStatus.COMPLETED.value
                     # Save output info
-                    metadata["output_files"] = self._find_output_files(job_dir)
+                    metadata["output_files"] = self._find_output_files(job_dir, args, project_root)
                 else:
                     metadata["status"] = JobStatus.FAILED.value
                     metadata["error"] = f"Process exited with code {process.returncode}"
@@ -131,12 +133,34 @@ class JobManager:
         thread = threading.Thread(target=run_job, daemon=True)
         thread.start()
 
-    def _find_output_files(self, job_dir: Path) -> list:
-        """Find output files created by the job."""
+    def _find_output_files(self, job_dir: Path, args: Dict = None, base_dir: Path = None) -> list:
+        """Collect output files created by the job.
+
+        Checks the job directory plus any explicit --output_dir / --output target
+        (batch jobs write there instead of into the job directory).
+        """
+        roots = [job_dir]
         output_files = []
-        for file_path in job_dir.glob("**/*"):
-            if file_path.is_file() and file_path.name not in ["metadata.json", "job.log"]:
-                output_files.append(str(file_path))
+        if args:
+            for key in ("output_dir", "output"):
+                value = args.get(key)
+                if not value:
+                    continue
+                target = Path(value)
+                if base_dir is not None and not target.is_absolute():
+                    target = Path(base_dir) / target
+                if target.is_dir():
+                    roots.append(target)
+                elif target.is_file():
+                    output_files.append(str(target))
+        seen = set(output_files)
+        for root in roots:
+            for file_path in root.glob("**/*"):
+                if file_path.is_file() and file_path.name not in ["metadata.json", "job.log"]:
+                    resolved = str(file_path)
+                    if resolved not in seen:
+                        seen.add(resolved)
+                        output_files.append(resolved)
         return output_files
 
     def get_job_status(self, job_id: str) -> Dict[str, Any]:
