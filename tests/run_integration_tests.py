@@ -379,8 +379,9 @@ def main():
     runner = FOREST2020TestRunner(server_path)
     results = runner.run_all_tests()
 
-    # Save results
-    results_file = Path("reports/step7_integration.json")
+    # Save results. Write to an ignored path: reports/step7_integration.json is a
+    # frozen snapshot and must not be rewritten (and dirty the tree) on every run.
+    results_file = Path("test_results/step7_integration.json")
     results_file.parent.mkdir(exist_ok=True)
     with open(results_file, "w") as f:
         json.dump(results, f, indent=2)
