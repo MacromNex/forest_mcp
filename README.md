@@ -72,6 +72,7 @@ If you prefer manual installation:
 ```bash
 # Create conda environment
 mamba create -p ./env python=3.10 -y
+eval "$(mamba shell hook --shell bash)"  # one-time per shell
 mamba activate ./env
 
 # Install MCP dependencies
@@ -100,6 +101,7 @@ You can use the scripts directly without MCP for local processing.
 
 ```bash
 # Activate environment
+eval "$(mamba shell hook --shell bash)"  # one-time per shell
 mamba activate ./env
 
 # Run script
@@ -467,6 +469,7 @@ The `configs/` directory contains configuration templates:
 ```bash
 # Recreate environment
 mamba create -p ./env python=3.10 -y
+eval "$(mamba shell hook --shell bash)"  # one-time per shell
 mamba activate ./env
 pip install fastmcp loguru --ignore-installed
 ```
@@ -536,6 +539,7 @@ Use validate_input_format to check file structure before processing
 
 ```bash
 # Activate environment
+eval "$(mamba shell hook --shell bash)"  # one-time per shell
 mamba activate ./env
 
 # Run the pytest regression suite
