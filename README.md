@@ -168,7 +168,7 @@ python scripts/comprehensive_workflow.py \
 
 ```bash
 # Install MCP server for Claude Code
-fastmcp install src/server.py --name FOREST2020
+fastmcp install claude-code src/server.py --name FOREST2020 --with loguru
 ```
 
 ### Option 2: Manual Installation for Claude Code
@@ -546,7 +546,7 @@ python tests/run_integration_tests.py
 
 ```bash
 # Run MCP server in dev mode
-fastmcp dev src/server.py
+fastmcp dev inspector src/server.py
 ```
 
 ### Performance Monitoring
