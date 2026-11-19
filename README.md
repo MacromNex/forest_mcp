@@ -183,9 +183,11 @@ claude mcp add FOREST2020 -- $(pwd)/env/bin/python $(pwd)/src/server.py
 claude mcp list
 ```
 
-### Option 3: Configure in settings.json
+### Option 3: Configure via project `.mcp.json`
 
-Add to `~/.claude/settings.json` (replace `<PROJECT_ROOT>` with the output of `pwd` inside the clone):
+Claude Code does not read `mcpServers` from `~/.claude/settings.json`. Add the
+entry to `.mcp.json` at the repository root (replace `<PROJECT_ROOT>` with the
+output of `pwd` inside the clone), then approve the server once in Claude Code:
 
 ```json
 {
