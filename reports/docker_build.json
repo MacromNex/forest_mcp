@@ -1,0 +1,18 @@
+{
+  "mcp_name": "forest_mcp",
+  "image": "forest_mcp:latest",
+  "image_size": "998MB",
+  "gpu": false,
+  "docker_args": [],
+  "docker_volumes": [],
+  "weights_baked": [],
+  "smoke_test": {"initialize": "pass", "tools_list": 19,
+                 "sync_call": {"tool": "extract_rna_motifs", "result": "pass",
+                               "evidence": "{\"status\": \"success\", \"motifs\": {\"Name-1_Motif_1\": [\".(((..(((((((((((((...........)))).)).)))))))..).)).)\", \"GGGCAUCGAUGCUAGCAGGGAUAUUUGGGGCUUGACUGGGCAUUGCGGAUCGU\"], \"Name-2_Motif_1\": [\"(((((....((((....)))).....)))))\", \"UCCGGAGUAGGUACAGAUAUCGCCCACCGGA\"], ...}}"},
+                 "async_job": {"tool": "submit_motif_extraction", "result": "pass"}},
+  "known_issues": [
+    "scripts/motif_extraction.py on examples/data/test_100.fa.txt (100 structures) does not finish within 90 s either locally (env/) or in the image, so the sync extract_rna_motifs tool blocks the MCP server for minutes on that file; examples/data/test.fa.txt (2 structures) returns instantly. Algorithmic slowness in scripts/lib/forest_core.py, not a Docker issue.",
+    "The job manager runs `mamba run -p ./env` with cwd=/app (src/jobs/manager.py:82); this works in the image because /app/env is a real conda prefix and /opt/conda/bin/mamba is on PATH."
+  ],
+  "status": "success"
+}
